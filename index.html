@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capacidad de gestores Domicilio y GIRA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+  :root{
+    color-scheme: light;
+    --paper:#F5F7FA; --surface:#FFFFFF; --surface-2:#EDF2F8; --border:#DCE3EC;
+    --ink:#16233D; --ink-2:#4B5768; --ink-3:#7C8798;
+    --navy:#1F3864; --navy-ink:#0F1B33; --accent:#2A78D6; --accent-soft:#E3EEFB;
+    --risk:#C23B3B; --risk-soft:#F7E7E5; --good:#1E7B34; --good-soft:#E4F0E7;
+    --cat-2:#EB6834; --cat-3:#1BAF7A; --cat-4:#EDA100; --cat-otros:#9AA5B4;
+    --shadow: 0 1px 2px rgba(15,27,51,.04), 0 8px 24px -12px rgba(15,27,51,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme: dark;
+      --paper:#0D1524; --surface:#141F35; --surface-2:#1B2A46; --border:#293A5C;
+      --ink:#E9EDF5; --ink-2:#AEB9CC; --ink-3:#7E8CA3;
+      --navy:#B9CDEC; --navy-ink:#DCE6F6; --accent:#5B9BE0; --accent-soft:#1B2E4C;
+      --risk:#E2725A; --risk-soft:#3A2420; --good:#4CAF6D; --good-soft:#1C3324;
+      --cat-2:#D95926; --cat-3:#199E70; --cat-4:#C98500; --cat-otros:#5B6472;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --paper:#0D1524; --surface:#141F35; --surface-2:#1B2A46; --border:#293A5C;
+    --ink:#E9EDF5; --ink-2:#AEB9CC; --ink-3:#7E8CA3;
+    --navy:#B9CDEC; --navy-ink:#DCE6F6; --accent:#5B9BE0; --accent-soft:#1B2E4C;
+    --risk:#E2725A; --risk-soft:#3A2420; --good:#4CAF6D; --good-soft:#1C3324;
+    --cat-2:#D95926; --cat-3:#199E70; --cat-4:#C98500; --cat-otros:#5B6472;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased;}
+  h1,h2,h3,h4,.disp{font-family:"Archivo", ui-sans-serif, system-ui, sans-serif; text-wrap:balance; color:var(--ink); margin:0;}
+  .mono,.num{font-family:"IBM Plex Mono", ui-monospace, "SF Mono", monospace; font-variant-numeric:tabular-nums;}
+  .eyebrow{font-weight:600; font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-3);}
+  a{color:var(--accent);}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px 64px;}
+  @media (max-width:640px){ .wrap{padding:0 16px 48px;} }
+
+  .topbar{position:sticky; top:0; z-index:40; background:var(--navy-ink); background-image:linear-gradient(160deg, var(--navy-ink) 0%, #16233D 100%); border-bottom:1px solid rgba(255,255,255,.08);}
+  :root[data-theme="dark"] .topbar{background:#0F1B33; background-image:linear-gradient(160deg,#0F1B33 0%,#16233D 100%);}
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .topbar{background:#0F1B33; background-image:linear-gradient(160deg,#0F1B33 0%,#16233D 100%);} }
+  .topbar-inner{max-width:1180px; margin:0 auto; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px 20px; flex-wrap:wrap;}
+  @media (max-width:640px){ .topbar-inner{padding:12px 16px;} }
+  .brand{display:flex; align-items:center; gap:12px; min-width:0;}
+  .brand-text h1{color:#fff; font-size:17px; font-weight:700; letter-spacing:-.01em;}
+  .brand-text p{margin:1px 0 0; color:rgba(255,255,255,.62); font-size:12px;}
+  .brand-logo-mark{height:34px; width:auto; flex:none; display:block;}
+  @media (max-width:640px){ .brand-logo-mark{height:26px;} .brand-text h1{font-size:15px;} }
+  .filterbar{display:flex; align-items:center; gap:8px 10px; flex-wrap:wrap;}
+  .filterbar .flabel{color:rgba(255,255,255,.55); font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;}
+  .segmented{display:flex; gap:2px; padding:3px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.10); border-radius:10px; flex-wrap:wrap;}
+  .seg-btn{appearance:none; border:none; cursor:pointer; padding:6px 12px; border-radius:7px; font-family:"IBM Plex Sans",sans-serif; font-size:12.5px; font-weight:600; color:rgba(255,255,255,.72); background:transparent; transition:background .15s ease, color .15s ease;}
+  .seg-btn:hover{color:#fff;}
+  .seg-btn:focus-visible{outline:2px solid #fff; outline-offset:1px;}
+  .seg-btn[aria-pressed="true"]{background:#fff; color:#0F1B33;}
+  @media (max-width:640px){ .seg-btn{padding:5px 9px; font-size:12px;} }
+
+  .chart-filter{display:flex; align-items:center; gap:9px; margin:-2px 0 14px; flex-wrap:wrap;}
+  .chart-filter .flabel-light{color:var(--ink-3); font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;}
+  .segmented-light{display:flex; gap:2px; padding:3px; background:var(--surface-2); border:1px solid var(--border); border-radius:9px; flex-wrap:wrap;}
+  .seg-btn-light{appearance:none; border:none; cursor:pointer; padding:5px 11px; border-radius:6px; font-family:"IBM Plex Sans",sans-serif; font-size:12px; font-weight:600; color:var(--ink-2); background:transparent; transition:background .15s ease, color .15s ease;}
+  .seg-btn-light:hover{color:var(--ink);}
+  .seg-btn-light:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+  .seg-btn-light[aria-pressed="true"]{background:var(--accent); color:#fff;}
+
+  main{padding-top:28px;}
+  section{margin-bottom:34px;}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; gap:6px 12px; margin-bottom:14px; flex-wrap:wrap;}
+  .section-head h2{font-size:16px; font-weight:700;}
+  .section-note{color:var(--ink-3); font-size:12px; max-width:560px;}
+
+  .narrative{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media (max-width:760px){ .narrative{grid-template-columns:1fr;} }
+  .ncard{border-radius:14px; padding:20px 22px; border:1px solid var(--border); background:var(--surface); box-shadow:var(--shadow); display:flex; flex-direction:column; gap:8px;}
+  .ncard .tag{display:inline-flex; align-items:center; gap:7px; width:fit-content; padding:4px 10px 4px 8px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;}
+  .tag-dot{width:7px; height:7px; border-radius:50%;}
+  .ncard.good .tag{background:var(--good-soft); color:var(--good);} .ncard.good .tag-dot{background:var(--good);}
+  .ncard.risk .tag{background:var(--risk-soft); color:var(--risk);} .ncard.risk .tag-dot{background:var(--risk);}
+  .ncard h3{font-size:16.5px; font-weight:700; margin-top:2px;}
+  .ncard p{margin:0; color:var(--ink-2); font-size:13.2px; line-height:1.55;}
+  .ncard .zstat{margin-top:4px; font-size:12.5px; color:var(--ink-3);}
+  .ncard .zstat b{color:var(--ink); font-weight:600;}
+  .balance-line{grid-column:1 / -1; display:flex; align-items:center; gap:10px; font-size:11.5px; color:var(--ink-3); margin-top:-4px; text-align:center;}
+  .balance-line::before,.balance-line::after{content:""; flex:1; height:1px; background:var(--border);}
+
+  .kpis{display:grid; grid-template-columns:repeat(6, 1fr); gap:12px;}
+  @media (max-width:1100px){ .kpis{grid-template-columns:repeat(3,1fr);} }
+  @media (max-width:640px){ .kpis{grid-template-columns:repeat(2,1fr);} }
+  .kpi-clarify{font-size:11.5px; color:var(--ink-3); line-height:1.5; margin:-6px 0 12px;}
+  .kpi{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:6px; min-width:0;}
+  .kpi .klabel{font-size:11px; color:var(--ink-3); font-weight:600; letter-spacing:.02em;}
+  .kpi .kval{font-size:21px; font-weight:600; color:var(--ink); letter-spacing:-.01em;}
+  .kpi .kval.risk{color:var(--risk);} .kpi .kval.good{color:var(--good);}
+  .kpi .ksub{font-size:11.5px; color:var(--ink-3);}
+
+  .charts{display:grid; grid-template-columns:1.15fr 1fr; gap:16px; align-items:stretch;}
+  .charts.even{grid-template-columns:1fr 1fr;}
+  @media (max-width:900px){ .charts,.charts.even{grid-template-columns:1fr;} }
+  .panel{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px 16px; box-shadow:var(--shadow); display:flex; flex-direction:column; min-width:0;}
+  @media (max-width:640px){ .panel{padding:16px 14px 14px;} }
+  .panel-head{margin-bottom:8px;}
+  .panel-head h3{font-size:14px; font-weight:700;}
+  .panel-head .phint{font-size:11.5px; color:var(--ink-3); margin-top:2px;}
+  .legend{display:flex; gap:6px 14px; flex-wrap:wrap; margin-top:8px; font-size:11.5px; color:var(--ink-2);}
+  .legend .litem{display:flex; align-items:center; gap:6px;}
+  .legend .lswatch{width:10px; height:10px; border-radius:3px; flex:none;}
+  .legend .lline{width:14px; height:2px; border-radius:2px; flex:none;}
+  .legend .lband{width:14px; height:10px; border-radius:2px; flex:none; background:var(--cat-4); opacity:.18;}
+  svg text{font-family:"IBM Plex Sans", sans-serif;}
+  .axis-label{font-size:10.5px; fill:var(--ink-3);}
+  .grid-line{stroke:var(--border); stroke-width:1;}
+  .hoverline{stroke:var(--ink-3); stroke-width:1; stroke-dasharray:2 3;}
+  .tooltip{position:absolute; pointer-events:none; z-index:30; background:#0F1B33; color:#fff; border-radius:9px; padding:9px 11px; font-size:11.5px; line-height:1.5; box-shadow:0 8px 20px -6px rgba(0,0,0,.4); opacity:0; transform:translate(-50%,-100%); transition:opacity .1s ease; white-space:nowrap;}
+  .tooltip b{font-family:"IBM Plex Mono",monospace;}
+  .chart-holder{position:relative; width:100%; min-height:220px;}
+  .chart-holder svg{display:block; width:100%; height:auto;}
+
+  .tbar-row{display:flex; align-items:center; gap:10px; margin-bottom:9px;}
+  .tbar-name{width:132px; flex:none; font-size:12px; font-weight:600; color:var(--ink); display:flex; flex-direction:column; gap:1px; line-height:1.3;}
+  .tbar-name small{font-size:10.5px; font-weight:500; color:var(--ink-3);}
+  .tbar-track{flex:1; height:16px; border-radius:5px; background:var(--surface-2); position:relative; overflow:hidden; min-width:40px;}
+  .tbar-fill{height:100%; border-radius:5px; transition:width .25s ease;}
+  .tbar-val{width:118px; flex:none; text-align:right; font-size:12px; color:var(--ink-2);}
+  .tbar-row.overall{padding-bottom:10px; margin-bottom:10px; border-bottom:1px dashed var(--border);}
+  @media (max-width:640px){ .tbar-name{width:96px;} .tbar-val{width:92px; font-size:11.5px;} }
+  .mrow{display:flex; align-items:center; gap:10px; height:19px;}
+  .mname{width:150px; flex:none; text-align:right; font-size:11.5px; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .mtrack{position:relative; flex:1; height:11px; min-width:60px;}
+  .mseg{position:absolute; top:0; bottom:0;}
+  .mguide{position:absolute; top:-4px; bottom:-4px; width:0; border-left:1px dashed var(--ink-3); opacity:.55;}
+  .mval{width:118px; flex:none; font-size:11.5px; color:var(--ink-3); white-space:nowrap; font-family:"IBM Plex Mono",monospace;}
+  .mval b{color:var(--good); font-weight:600;}
+  .mgroup{font-family:"Archivo",sans-serif; font-size:13px; font-weight:700; color:var(--ink); margin:14px 0 6px;}
+  .mgroup span{font-family:"IBM Plex Sans",sans-serif; font-weight:500; color:var(--ink-3); font-size:12px;}
+  .maxis{display:flex; gap:10px; height:16px; margin-top:4px;}
+  .mkpis{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px;}
+  @media (max-width:900px){ .mkpis{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:640px){ .mx-hide,.mx-long{display:none;} .mname{width:104px;} .mval{width:92px; font-size:10.5px;} }
+  .callout{margin-top:14px; padding:12px 14px; border-radius:10px; background:var(--accent-soft); border:1px solid var(--border); font-size:12.5px; color:var(--ink-2); line-height:1.55;}
+  .callout b{color:var(--ink);}
+  .callout.risk{background:var(--risk-soft);}
+
+  .pago-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media (max-width:640px){ .pago-grid{grid-template-columns:1fr;} }
+  .pago-card{border:1px solid var(--border); border-radius:12px; padding:14px 16px; background:var(--surface-2);}
+  .pago-card .pc-title{font-size:12px; font-weight:700; color:var(--ink-2); text-transform:uppercase; letter-spacing:.04em;}
+  .pago-card .pc-big{font-size:28px; font-weight:600; margin:4px 0 2px;}
+  .pago-card .pc-sub{font-size:12px; color:var(--ink-3);}
+  .pago-card.risk .pc-big{color:var(--risk);} .pago-card.good .pc-big{color:var(--good);}
+
+  .tbl-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  .ind-table{width:100%; border-collapse:collapse;}
+  .ind-table th{text-align:left; font-size:11px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; color:var(--ink-3); padding:0 10px 8px 0; border-bottom:1px solid var(--border); vertical-align:bottom;}
+  .ind-table td{font-size:12.8px; color:var(--ink-2); padding:10px 10px 10px 0; border-bottom:1px solid var(--border); vertical-align:top; line-height:1.5;}
+  .ind-table tr:last-child td{border-bottom:none;}
+  .ind-table td:first-child{font-weight:600; color:var(--ink);}
+  .ind-table.wide td:first-child{width:24%;}
+  .ind-table .r{text-align:right;}
+  .ind-table th.r{text-align:right;}
+
+  .matrix{width:100%; border-collapse:separate; border-spacing:6px; margin:0 -6px;}
+  .matrix th{font-size:11px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; color:var(--ink-3); text-align:center; padding:0 4px 2px;}
+  .matrix th.rowh{text-align:left; font-size:12px; text-transform:none; letter-spacing:0; color:var(--ink); padding-right:6px;}
+  .matrix td{border-radius:10px; padding:10px 12px; vertical-align:top; border:1px solid var(--border); transition:opacity .2s ease;}
+  .matrix td.Alta{background:var(--good-soft);} .matrix td.Media{background:var(--accent-soft);} .matrix td.Baja{background:var(--risk-soft);}
+  .matrix .mlvl{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em;}
+  .matrix td.Alta .mlvl{color:var(--good);} .matrix td.Media .mlvl{color:var(--accent);} .matrix td.Baja .mlvl{color:var(--risk);}
+  .matrix .mval{font-size:19px; font-weight:600; color:var(--ink);}
+  .matrix .msub{font-size:11px; color:var(--ink-2); line-height:1.45;}
+  .matrix tr.dim td,.matrix tr.dim th{opacity:.35;}
+  @media (max-width:640px){ .matrix .mval{font-size:16px;} .matrix td{padding:8px;} }
+
+  .strategy-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start;}
+  @media (max-width:760px){ .strategy-grid{grid-template-columns:1fr;} }
+  .scard{background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--sbar); border-radius:12px; padding:16px 18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:6px;}
+  .scard .spill{display:inline-flex; width:fit-content; align-items:center; padding:3px 9px; border-radius:999px; background:var(--surface-2); font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-3);}
+  .scard h4{font-size:14.5px; font-weight:700; color:var(--ink); margin:2px 0 0;}
+  .scard p{margin:0; font-size:12.8px; color:var(--ink-2); line-height:1.55;}
+  .crit{margin-top:8px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:10px 12px;}
+  .crit-t{font-size:9.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3); margin-bottom:6px;}
+  .crit-g{font-size:10.5px; font-weight:700; color:var(--ink); margin:6px 0 2px;}
+  .crit-g:first-of-type{margin-top:0;}
+  .crit ul{margin:0; padding-left:16px;}
+  .crit li{font-size:10.5px; color:var(--ink-2); line-height:1.45;}
+  .crit .note{font-size:10px; color:var(--ink-3); margin:4px 0 0;}
+  .ctrl{margin-top:8px; border:1px dashed var(--border); border-left:3px solid var(--risk); border-radius:8px; padding:9px 12px;}
+  .ctrl-t{font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--risk); margin-bottom:4px;}
+  .ctrl ul{margin:0; padding-left:16px;} .ctrl li{font-size:12px; color:var(--ink-2); line-height:1.5;}
+  .r3-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  @media (max-width:760px){ .r3-grid{grid-template-columns:1fr;} }
+  .res-table td.neg{color:var(--good);} .res-table td.pos{color:var(--risk);}
+  .res-table tr.tot td{font-weight:700; border-top:2px solid var(--border);}
+  .rates{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 12px;}
+  .rates span{font-size:11px; padding:3px 8px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border); color:var(--ink-2);}
+  .lim{margin-top:10px; font-size:12px; color:var(--ink-3); line-height:1.5;}
+  .heat{width:100%; border-collapse:separate; border-spacing:3px; font-size:13px;}
+  .heat th{font-size:11px; font-weight:700; color:var(--ink-3); padding:4px 6px; text-align:center; white-space:nowrap;}
+  .heat th.rowh{text-align:left; color:var(--ink); font-size:12.5px; white-space:nowrap;}
+  .heat td{text-align:center; padding:10px 6px; border-radius:7px; font-family:"IBM Plex Mono",monospace; font-weight:600; color:var(--ink); min-width:62px; cursor:default;}
+  .heat td.low{opacity:.45; font-weight:400;}
+  .heat td.empty{color:var(--ink-3); background:transparent;}
+  .heat td.tt,.heat th.tt{border-left:2px solid var(--border);}
+  .heat tr.tr th.rowh{border-top:2px solid var(--border);}
+  .heat-legend{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:10px; font-size:11.5px; color:var(--ink-3);}
+  .heat-legend i{display:inline-block; width:46px; height:10px; border-radius:3px; background:linear-gradient(90deg,var(--good),var(--surface-2),var(--risk));}
+  .heat-holder{position:relative;}
+  .ok-pill{display:inline-block; align-self:flex-start; margin:0 0 8px 0; padding:3px 9px; border-radius:999px; background:var(--good-soft); color:var(--good); font-size:11px; font-weight:700;}
+  .crit-common{margin-top:14px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; box-shadow:var(--shadow);}
+  .crit-common h4{font-size:14px; font-weight:700; color:var(--ink); margin:0 0 8px;}
+  .crit-common .cc-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 24px;}
+  @media (max-width:760px){ .crit-common .cc-grid{grid-template-columns:1fr;} }
+  .crit-common .cc-k{font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3); margin-bottom:3px;}
+  .crit-common p{margin:0; font-size:12.5px; color:var(--ink-2); line-height:1.5;}
+
+  .indicator-panel{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow);}
+  .ind-note{margin-top:12px; font-size:11.5px; color:var(--ink-3);}
+  .fixed-pill{display:inline-flex; align-items:center; gap:6px; background:var(--surface-2); color:var(--ink-3); border:1px solid var(--border); border-radius:999px; padding:4px 10px; font-size:10.5px; font-weight:600; letter-spacing:.03em; text-transform:uppercase;}
+  footer{border-top:1px solid var(--border); padding-top:16px; margin-top:8px; color:var(--ink-3); font-size:11.5px; line-height:1.6;}
+  footer .fname{color:var(--ink-2); font-weight:600; margin-top:6px;}
+  footer p{margin:0 0 6px;}
+  .dv-track{flex:1; height:16px; border-radius:5px; background:var(--surface-2); position:relative; overflow:hidden; min-width:60px;}
+  .dv-track::after{content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--ink-3); opacity:.6;}
+  .dv-fill{position:absolute; top:0; bottom:0; border-radius:4px;}
+  .tbar-name .dimn{font-size:10.5px; font-weight:500; color:var(--ink-3);}
+  .pf-name{width:170px;} .pf-val{width:200px;}
+  @media (max-width:640px){ .pf-name{width:96px;} .pf-val{width:84px; font-size:10.5px; white-space:normal; line-height:1.3;} }
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+
+  .kpis{display:grid; grid-template-columns:repeat(6,1fr); gap:12px;}
+  @media (max-width:1000px){ .kpis{grid-template-columns:repeat(3,1fr);} }
+  @media (max-width:560px){ .kpis{grid-template-columns:1fr 1fr;} }
+  .ind-table small{font-size:10.5px;}
+  #bkTable td, #prodTable td{white-space:nowrap;}
+  .concl-lead{margin:0 0 12px;font-size:16px;line-height:1.55;color:var(--ink);font-weight:600}
+  .cblock{padding:12px 0;border-top:1px solid var(--border)}
+  .cblock h3{margin:0 0 4px;font-size:14px}
+  .db-head{display:grid;grid-template-columns:minmax(200px,1.1fr) 2fr minmax(160px,.8fr);gap:14px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding:4px 0 8px;border-bottom:1px solid var(--border)}
+  .db-key{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 8px;vertical-align:-1px}
+  .db-key.a{background:var(--risk)} .db-key.b{background:var(--ink-3)}
+  .db-row{display:grid;grid-template-columns:minmax(200px,1.1fr) 2fr minmax(160px,.8fr);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+  .db-name{font-size:13.5px;line-height:1.35} .db-name small{display:block;color:var(--ink-3);font-size:11.5px;margin-top:2px}
+  .db-sig{font-size:11px;font-weight:700}
+  .db-track{position:relative;height:30px;background:linear-gradient(var(--border),var(--border)) 0 50%/100% 1px no-repeat}
+  .db-line{position:absolute;top:50%;height:3px;margin-top:-1.5px;background:color-mix(in srgb,var(--risk) 45%,var(--surface))}
+  .db-dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--surface)}
+  .db-dot.a{background:var(--risk)} .db-dot.b{background:var(--ink-3)}
+  .db-lab{position:absolute;font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;transform:translateX(-50%);white-space:nowrap}
+  .db-lab.a{top:-6px;color:var(--risk)} .db-lab.b{bottom:-7px;color:var(--ink-3)}
+  .db-op{font-size:12.5px;color:var(--ink-2)}
+  .rv{display:flex;flex-direction:column;gap:6px;min-width:560px}
+  .rv-row{display:grid;grid-template-columns:120px 1fr 1fr 90px;align-items:center;gap:0;font-size:13px}
+  .rv-row.hd{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+  .rv-row.hd .rv-l{text-align:right;padding-right:8px} .rv-row.hd .rv-r{padding-left:8px}
+  .rv-row.tot{border-top:1px solid var(--border);padding-top:6px;font-weight:700}
+  .rv-l{display:flex;justify-content:flex-end;align-items:center;gap:6px;border-right:1px solid var(--ink-3);height:26px;flex-direction:row-reverse}
+  .rv-r{display:flex;align-items:center;gap:6px;height:26px}
+  .rv-bar{height:18px;border-radius:3px} .rv-bar.add{background:var(--risk)} .rv-bar.lib{background:var(--good)}
+  .rv-v{font-family:'IBM Plex Mono',monospace;font-size:11.5px;white-space:nowrap} .rv-v.l{color:var(--good)} .rv-v.r{color:var(--risk)}
+  .rv-net{text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:700} .rv-net.pos{color:var(--risk)} .rv-net.neg{color:var(--good)}
+  .rs-h{margin:0 0 6px;font-size:15px} .rs-list{margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:var(--ink-2)} .rs-list li{margin:4px 0}
+  .rec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  @media (max-width:900px){ .rec-grid{grid-template-columns:1fr} .db-head,.db-row{grid-template-columns:1fr} }
+  .rec-col{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--sbar);border-radius:12px;padding:14px}
+  .rec-h{font-weight:800;font-size:14px;margin-bottom:8px} .rec-h small{display:block;font-weight:500;color:var(--ink-3);font-size:11.5px}
+  .prop{border-top:1px solid var(--border);padding:8px 0}
+  .prop summary{cursor:pointer;font-size:13px;font-weight:600;line-height:1.4;list-style:none;position:relative;padding-left:16px}
+  .prop summary::-webkit-details-marker{display:none}
+  .prop summary::before{content:"▸";position:absolute;left:0;color:var(--accent)} .prop[open] summary::before{content:"▾"}
+  .prop summary::after{content:"Ver condiciones";display:block;font-size:10.5px;font-weight:500;color:var(--accent);margin-top:2px}
+  .prop[open] summary::after{content:"Ocultar"}
+  .prop-b{font-size:11.5px;color:var(--ink-2);padding:6px 0 0 16px} .prop-b .pd{margin:0 0 6px;line-height:1.5}
+  .prop-b ul{margin:2px 0 6px;padding-left:16px} .prop-b .crit-t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-top:4px}
+
+  .kpis{grid-template-columns:repeat(6,1fr);}
+  @media (max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr);}}
+  @media (max-width:640px){.kpis{grid-template-columns:1fr 1fr;}}
+  .ind-table tr.grp td{background:var(--surface-2); font-weight:700; color:var(--ink-3); font-size:11px; letter-spacing:.03em; text-transform:uppercase; padding:7px 10px;}
+  .ind-table tr.tot td{font-weight:700; color:var(--ink); border-top:2px solid var(--border);}
+  .ind-table td.pos{color:var(--risk); font-weight:600;} .ind-table td.neg{color:var(--good); font-weight:600;}
+  .ind-table td.num,.ind-table th.num{text-align:right; font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums;}
+  .tbl-wrap table{min-width:640px;}
+  .pill{display:inline-block; padding:3px 9px; border-radius:999px; background:var(--surface-2); color:var(--ink-3); font-size:11px; font-weight:700; white-space:nowrap;}
+  .pill.add{background:var(--risk-soft); color:var(--risk);} .pill.ok{background:var(--good-soft); color:var(--good);}
+  .scen{display:flex; gap:10px 14px; flex-wrap:wrap; align-items:center; margin:2px 0 14px;}
+  .reco-box{margin-top:14px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  @media (max-width:760px){.reco-box{grid-template-columns:1fr;}}
+  .reco-box .scard p.big{font-family:"Archivo",sans-serif; font-size:24px; font-weight:800; color:var(--ink); line-height:1.2;}
+  #tip{position:fixed; pointer-events:none; z-index:60; background:#0F1B33; color:#fff; border-radius:9px; padding:9px 11px; font-size:11.5px; line-height:1.5; box-shadow:0 8px 20px -6px rgba(0,0,0,.4); opacity:0; transition:opacity .1s ease; max-width:260px;}
+  .lim ul{margin:4px 0 0; padding-left:18px;}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg class="brand-logo-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3000 769" role="img" aria-label="Solvenza"><path fill="#fff" d="M138.5 153.5c-24.3 4.5-47.6 24.3-55.7 47.3C81.2 205.3 28 482.4 28 486.2c0 .6 2.7-2.8 6.1-7.5C70.1 428 140 391 235.2 372l5.6-1.1-4.8-7.7c-27.6-43.5-8.7-119.5 42.6-170.7 15.4-15.5 27.5-24.3 50.4-36.9l6.5-3.6-95 .1c-73.4.1-96.6.4-102 1.4m454.2 4.5c23.4 15.4 38.5 39.3 45.4 72.3 3.4 16.1 2.7 55.3-1 59-.5.5-20.8.7-45.2.5-61.4-.6-62.7-1-80.6-28.2-17.2-26-27.2-32-57.5-34.8-51.5-4.8-94.3 15.8-94.3 45.2 0 18.6 18.1 30.8 62.5 42 57.8 14.6 85 22.5 110.4 32.3l15.9 6.1 8.6-1.3c118.7-16.8 205.6-71.2 235.6-147.5 8.4-21.4-9.3-46.5-35.5-50.6-4-.6-38.5-1-89.9-1h-83.5zm610.4 16.7c-2.3 12-22.1 115.8-44 230.8l-39.8 209 46.5.3c25.6.1 46.9-.1 47.3-.5 1.9-2.2 80.3-418.1 80.4-426.3 0-14.2-7-25-20.3-31.3l-6.7-3.2-29.6-.3-29.6-.3zm571.2 70.4c-81.6 9.5-142.6 69.4-165.4 162.4-28 113.9 4.5 186.9 90.1 202.3 14.8 2.6 280 2.6 290.3-.1 32.7-8.3 55.5-31.1 68.6-68.1 2.2-6.3 7.6-32.1 18.2-86.5 18.2-94.6 19.4-98.6 34-113.2 35.6-35.6 100.1-25.8 107 16.3 1.5 9.2 1.5 9.6-18.7 115.2-22.2 116.5-21.6 111.2-15.3 123.2 8.2 15.4 17.1 18.4 55.3 18.4h26.3l1.6-8.3c32.9-167.1 43.7-227.8 44.4-249.2 1.9-57.1-18.6-86-74.2-104.3-73.7-24.4-174.9 5.7-213.1 63.3-18.8 28.3-24.3 45.8-40.5 129.5-11.4 59.1-12 61-21.6 71.1-16.2 17-18.6 17.3-141.3 17.4-90.7 0-87.7.2-101-6.2-20.2-9.7-31.9-42.9-25.3-71.8l.9-4 115.1-.3 115.1-.2 1-2.8c.6-1.5 2.2-8.6 3.6-15.7 21.8-114.2-14-178.6-104.6-188.4-11.2-1.3-39.9-1.2-50.5 0m29.4 77.5c20 4.1 32.3 15.7 36.8 34.6 1.5 6.3 2.1 31 .9 34.2-.7 1.9-135.4 2.5-135.4.7 0-2.6 5.6-18.4 8.7-24.6 17.3-34.6 52.6-52.4 89-44.9M2819 245.1c-52.6 6.4-95.3 32-118.4 70.9-4.6 7.9-11.5 23.2-11.6 25.7 0 2.2 89.6 1.8 90.8-.3 16.7-29.9 106.3-32.2 111.8-2.9 4.4 23.7-18.9 39.7-67.1 46-6.6.9-15.4 2.2-19.5 3s-11.5 1.9-16.5 2.4c-29.3 3-68.3 16.6-91.9 32.1-23.3 15.3-38.2 38-46.5 70.8-23.8 94.7 29.9 135.2 157.4 118.6 72.1-9.3 124.4-53.4 144-121.2 6.6-23 30.6-147.8 31.2-162.3 1.9-45-26.8-72-86.7-81.5-12.3-1.9-64.8-2.8-77-1.3m54 204.9c-11.4 57.3-35.7 84.5-82 91.5-36.9 5.7-55.5-4.7-55.5-31 0-34.3 17.5-49.6 69-60.6 31.5-6.7 53-12.6 66.5-18.3 3-1.3 5.6-2.2 5.7-2.1.2.1-1.5 9.3-3.7 20.5M972.5 245.6c-55.6 5.7-99.2 29.7-131.5 72.6-49.5 65.7-66.8 186.9-34.6 241.9 37.2 63.5 153.8 74.6 228.9 21.9 89.4-62.7 123.7-232.8 60.6-300.5-25.6-27.4-72.4-41-123.4-35.9m19.3 79c44.1 9.1 56.3 62.4 31.5 137.4-20.6 62.4-68.3 92.4-112.8 71-22.2-10.6-30.6-33.3-27.6-74.5 4.9-66.9 27.3-112 63.4-127.2 17.8-7.5 31.7-9.6 45.5-6.7m314.6-75.4c.3 2.4 9.6 84.6 20.6 182.8 11.1 98.2 20.3 179.5 20.6 180.8l.4 2.2 47.8-.2 47.7-.3L1550.7 430c58.9-101.4 107.1-184.6 107-184.7-.7-.6-94.8 6.8-98.2 7.8-22.8 6.5-21.6 4.6-89 140.8-39.3 79.6-56.2 112.7-56.7 111.4-.3-1-5-57.2-10.3-124.8-5.2-67.7-9.8-125.8-10.2-129.3l-.6-6.2h-86.9zM2372.1 263c-5.6 29.6-1.7 41.8 16.4 51.3l6 3.2 73.9.5 74 .5-116.5 112.4-116.4 112.5-6.7 34c-3.7 18.8-6.7 34.9-6.8 35.8 0 1.7 8 1.8 154.9 1.8h154.9l7.1-36.8c4-20.2 7.5-37.7 7.8-38.9l.5-2.3-97.8-.2-97.7-.3 113.9-107.4 113.9-107.4 6.2-30.6c3.3-16.8 6.8-34.1 7.6-38.4l1.4-7.7h-293.2zm-1589.6-7.8c-36.6 50.5-104.3 88-193.8 107.2l-14.8 3.2 5.3 3.6c38.8 25.7 47.9 66.6 28.3 126.3-16.8 51.2-50.9 90.4-100.5 115.2l-12.5 6.3 89.5-.2 89.5-.3 8.1-3.1c19.1-7.4 33.2-20 41.9-37.4 4.9-9.8 3.5-3.3 34.5-167 15.9-84.4 29.4-155.4 29.9-157.8.5-2.3.8-4.2.7-4.2s-2.9 3.7-6.1 8.2M235.5 389C119.6 412.4 48.9 460.3 25 531.8c-14 41.9-8.2 68.6 17.6 81.3l6.9 3.4 88 .3 88 .2-4.5-2.7c-34.6-20.5-51.4-52.2-51.5-96.8 0-20.7.5-25.4 4.5-44.3l1.2-5.2h62.7c34.5 0 63 .2 63.2.5.3.2.2 3.9-.3 8.1-4.2 39.3 20.2 61.2 73 65.5 56.7 4.6 103.4-18.6 105-52.2 1.1-22.8-21.9-36.7-80-48.4-9.5-1.9-20.4-4.4-24.3-5.5-3.8-1.1-14.2-4.1-23-6.5-42-11.6-67.1-22.3-88.8-37.9-9.1-6.5-8.3-6.4-27.2-2.6"/></svg>
+      <div class="brand-text">
+        <h1>Capacidad de gestores Domicilio y GIRA</h1>
+        <p>Cobertura de la cartera 31-175 días · nivel nacional · necesidad 2027 · Estrategia de Cobros</p>
+      </div>
+    </div>
+    <div class="filterbar">
+      <span class="flabel">Fecha de corte</span>
+      <div class="segmented" id="corteFilter" role="group" aria-label="Fecha de corte"></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+<main>
+
+<section class="narrative" aria-label="Resumen">
+  <div class="ncard risk">
+    <span class="tag"><span class="tag-dot"></span>Alerta: no se cumple la meta de 80%</span>
+    <h3>Hoy solo se asigna a domicilio o GIRA cerca de 6 de cada 10 clientes que cumplen la regla</h3>
+    <p>La brecha se concentra en Domicilio TEG/SPS y en GIRA Occidente, Oriente y Centro. Son justamente las zonas donde la cartera más crece y donde se quiere impulsar la colocación en 2027.</p>
+    <div class="zstat" id="riskStat"></div>
+  </div>
+  <div class="ncard good">
+    <span class="tag"><span class="tag-dot"></span>Oportunidad antes de contratar</span>
+    <h3>Una parte de la capacidad actual se usa en clientes fuera de la regla</h3>
+    <p>Son clientes con saldo menor al umbral, en zonas de trabajo no visitables o con más de 175 días de mora. Redirigir esa capacidad hacia los elegibles sin asignar reduce la necesidad de contratar. Los de más de 175 días no pueden pasar a canales de menor costo: su caso se revisa con Cobros.</p>
+    <div class="zstat" id="goodStat"></div>
+  </div>
+  <div class="balance-line">Regla de Cobros: mora de 31 a 175 días, saldo contagiado mayor a L 15 mil (TEG/SPS) o L 10 mil (GIRA) y zona de trabajo visitable (ZA, AS o sin dato). La Mosquitia queda fuera del alcance. La línea inferior de cada tarjeta cambia con la fecha de corte.</div>
+</section>
+
+<section aria-label="Indicadores">
+  <div class="section-head">
+    <h2 id="kpiTitle"></h2>
+    <span class="section-note">Elegibles = clientes que cumplen la regla de Cobros a la fecha de corte. Asignados = con grupo de Domicilio (DM) o GIRA ese día.</span>
+  </div>
+  <div class="kpis" id="kpiStrip"></div>
+</section>
+
+<section aria-label="Cobertura por zona">
+  <div class="section-head">
+    <h2>¿Dónde no se llega a la meta?</h2>
+    <span class="section-note">Cobertura = asignados ÷ elegibles. La línea punteada marca la meta de 80%.</span>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Cobertura de la cartera elegible por zona</h3>
+      <div class="phint">Domicilio TEG/SPS = Distrito Central y San Pedro Sula. GIRA = resto del país, por zona del domicilio del cliente.</div></div>
+    <div id="covChart" class="chart-holder" style="min-height:0"></div>
+    <div class="callout" id="covCallout"></div>
+  </div>
+</section>
+
+<section aria-label="Uso de la capacidad">
+  <div class="section-head">
+    <h2>¿Cómo se usa hoy la capacidad?</h2>
+    <span class="section-note">Carga = clientes distintos asignados a cada gestor en el mes. Uso = a quién se asigna, según la regla.</span>
+  </div>
+  <div class="charts">
+    <div class="panel">
+      <div class="panel-head"><h3>Clientes al mes por gestor</h3>
+        <div class="phint">Cada punto es un gestor. La línea marca el máximo de 250 clientes al mes de GIRA.</div></div>
+      <div id="loadChart" class="chart-holder" style="min-height:0"></div>
+      <div class="callout" id="loadCallout"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Clientes asignados según la regla</h3>
+        <div class="phint">% de los clientes asignados a Domicilio o GIRA en la fecha de corte.</div></div>
+      <div class="legend" id="useLegend"></div>
+      <div id="useChart" class="chart-holder" style="min-height:0"></div>
+      <div class="callout" id="useCallout"></div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Áreas sin cobertura">
+  <div class="section-head">
+    <h2>Áreas alejadas sin cobertura</h2>
+    <span class="section-note">Clientes elegibles de GIRA al 31 de octubre en municipios con menos de 50% de cobertura. La tienda donde compraron confirma que viven en la zona.</span>
+  </div>
+  <div class="panel">
+    <div class="tbl-wrap"><table class="ind-table" id="remoteTable"></table></div>
+    <div class="callout"><b>El problema en estas áreas es de territorio, no de cantidad de gente.</b> 88 municipios tienen menos del 50% de cobertura y 7 áreas concentran 534 clientes elegibles sin asignar. En la mayoría hay un gestor del mismo departamento con holgura que puede absorberlas; Lempira e Intibucá no tienen ninguno cerca. Las visitas de investigación para Créditos siguen el mismo patrón: son unas 290 al mes en todo el país (menos de un gestor), pero en Occidente solo se realiza el 16% y en Oriente el 38%.</div>
+  </div>
+</section>
+
+<section aria-label="Meta dentro del mes">
+  <div class="section-head">
+    <h2>¿Llegan los gestores a su meta antes de cerrar el mes?</h2>
+    <span class="section-note">Cumplimiento acumulado de la meta de efectividad (recuperado ÷ saldo asignado), día a día, noviembre 2026. Solo hay datos de noviembre.</span>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Día en que cada gestor llega al 100% de su meta · noviembre 2026</h3>
+      <div class="phint">Cada fila es un gestor. Las líneas punteadas marcan los días 20 y 25. Después de llegar a la meta el gestor sigue cobrando: por eso muchos cierran arriba de 100%.</div></div>
+    <div class="legend" style="margin-top:0">
+      <span class="litem"><span class="lswatch" style="background:var(--accent);opacity:.45"></span>Días hasta llegar al 100% de la meta</span>
+      <span class="litem"><span class="lswatch" style="background:var(--good)"></span>Días después de llegar a la meta (sigue cobrando)</span>
+      <span class="litem"><span class="lswatch" style="background:var(--cat-otros);opacity:.45"></span>No llegó a la meta en el mes (% al cierre)</span>
+    </div>
+    <div class="maxis" id="metaAxis"></div>
+    <div id="metaChart"></div>
+    <div class="mkpis">
+      <div class="kpi"><span class="klabel">Llegan a su meta en el mes</span><span class="kval">26 de 57</span><span class="ksub">Domicilio 9 de 16 · GIRA 17 de 41</span></div>
+      <div class="kpi"><span class="klabel">Llegan el día 25 o antes</span><span class="kval good">14 gestores</span><span class="ksub">Domicilio 4 · GIRA 10</span></div>
+      <div class="kpi"><span class="klabel">Días restantes tras la meta</span><span class="kval good">≈115 días</span><span class="ksub">Domicilio 28 · GIRA 87</span></div>
+      <div class="kpi"><span class="klabel">Equivale a</span><span class="kval">≈4 gestores-mes</span><span class="ksub">concentrado entre el día 21 y el 30</span></div>
+    </div>
+    <div class="callout"><b>Hay holgura, pero es puntual y está al final del mes.</b> Solo 2 gestores llegan a la meta antes del día 20 y 31 de 57 no llegan en el mes. Los que sí llegan siguen cobrando (cierran entre 110% y 130%), así que no es tiempo ocioso. Como la base mide recuperación y no visitas, no confirma que tengan tiempo libre. Se propone probarlo con un piloto: desde el día 21, pasarles con un tope los clientes que caen a mora después del corte del día 11, que hoy se quedan sin gestor, y medir el resultado. No cambia el número de contrataciones, pero respalda planear con 225 clientes al mes y no con 250.</div>
+  </div>
+</section>
+
+<section aria-label="Necesidad 2027">
+  <div class="section-head">
+    <h2>¿Cuántos gestores hacen falta en 2027?</h2>
+    <span class="section-note">Base: elegibles al 31 de octubre, convertidos a clientes al mes con la rotación observada (Domicilio 2.1, GIRA 1.3). Equipo actual: noviembre 2026. Los clientes sin zona registrada no se asignan, por eso no suman requerimiento.</span>
+  </div>
+  <div class="panel">
+    <div class="scen chart-filter">
+      <span class="flabel-light">Capacidad por gestor (clientes al mes)</span><div class="segmented-light" id="capF"></div>
+      <span class="flabel-light">Cobertura</span><div class="segmented-light" id="cobF"></div>
+      <span class="flabel-light">Crecimiento 2027</span><div class="segmented-light" id="scF"></div>
+    </div>
+    <div class="tbl-wrap"><table class="ind-table" id="needTable"></table></div>
+    <div class="callout" id="needCallout"></div>
+    <div class="reco-box">
+      <div class="scard" style="--sbar:var(--navy)"><span class="spill">Escenario acordado</span><p class="big">+10</p><p>personas adicionales en 2027, con capacidad de 225 clientes al mes, cobertura de 80% y crecimiento alto. Con crecimiento base serían +6. La diferencia entre 225 y 250 queda para las investigaciones de crédito.</p></div>
+      <div class="scard" style="--sbar:var(--accent)"><span class="spill">Domicilio TEG/SPS</span><p class="big">+4 a +7</p><p>sobre todo Tegucigalpa</p></div>
+      <div class="scard" style="--sbar:var(--good)"><span class="spill">GIRA</span><p class="big">+2 a +3</p><p>Se define por territorio: Lempira-Intibucá, reposición en Sur y, con crecimiento alto, uno más en Occidente u Oriente. El resto se cubre redistribuyendo desde Litoral y Norte.</p></div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Resumen y recomendaciones">
+  <div class="section-head">
+    <h2>Lo que vimos y recomendaciones</h2>
+    <span class="section-note">Corte al 31 de octubre de 2026, validado con el 26 de noviembre. Propuestas para que Cobros y la Gerencia las evalúen.</span>
+  </div>
+  <div class="panel"><h3 class="rs-h">Lo que vimos</h3><ul class="rs-list">
+    <li><b>La meta de 80% no se cumple:</b> al 31 de octubre la cobertura es de 59% en Domicilio TEG/SPS y 57% en GIRA. Noviembre confirma el resultado (64% y 56%).</li>
+    <li><b>El faltante de GIRA está en Occidente (44%), Oriente (52%) y Centro (54%).</b> Litoral y Norte están mejor cubiertos y tienen gestores con holgura.</li>
+    <li><b>1 de cada 5 clientes asignados está fuera de la regla</b> (1,583 en octubre): saldo menor al umbral, zona no visitable o más de 175 días. Equivale a unos 11 gestores; sin contar los 541 de más de 175 días, que no pueden pasar a canales de menor costo, son unos 7.</li>
+    <li><b>La carga es desigual:</b> en octubre 13 de 43 gestores de GIRA estaban en el máximo (240 o más clientes al mes) y 9 tenían menos de 150. En noviembre salieron dos gestores de GIRA que estaban topados.</li>
+    <li><b>Hay áreas alejadas con clientes y tiendas, pero sin cobranza:</b> Lempira e Intibucá, La Paz, Choluteca rural y Colón, entre otras.</li>
+    <li><b>Hay holgura dentro del mes, pero es puntual (noviembre):</b> 26 de 57 gestores llegan a su meta de efectividad antes de cerrar el mes y 14 lo hacen el día 25 o antes. Siguen cobrando después (cierran entre 110% y 130%), y bajan el ritmo cerca de un tercio. Puede haber margen para más clientes en la última semana, pero la base mide recuperación, no visitas: conviene probarlo con un piloto.</li>
+    <li><b>Necesidad 2027 en el escenario acordado</b> (225 clientes al mes, cobertura 80%, crecimiento alto): 10 personas adicionales; 6 con crecimiento base. Está dentro de las 12 plazas previstas para domicilio.</li>
+  </ul></div>
+  <div class="rec-grid">
+    <div class="rec-col" style="--sbar:var(--navy)"><div class="rec-h">1 · Liberar capacidad<small>Antes de contratar</small></div>
+      <details class="prop"><summary>Revisar con Cobros los clientes asignados fuera de la regla</summary><div class="prop-b"><p class="pd">Octubre: 1,583 clientes (20% de lo asignado). Equivale a unos 4 gestores de domicilio y 6 de GIRA. Saldo bajo y zona no visitable pueden pasar a canales de menor costo; los de más de 175 días no, y su caso se define con Cobros.</p><div class="crit-t">Condiciones de la base de datos</div><ul><li>Domicilio: 287 con saldo menor a L 15 mil, 115 en zona no visitable, 66 con más de 175 días</li><li>GIRA: 314 con saldo menor a L 10 mil, 326 en zona no visitable, 475 con más de 175 días</li></ul></div></details>
+      <details class="prop"><summary>Priorizar en la asignación diaria a los elegibles sin asignar</summary><div class="prop-b"><p class="pd">Octubre: 1,052 en Domicilio y 3,559 en GIRA.</p><div class="crit-t">Condiciones de la base de datos</div><ul><li>Mora de 31 a 175 días</li><li>Saldo contagiado mayor a L 15 mil (TEG/SPS) o L 10 mil (GIRA)</li><li>Zona de trabajo ZA, AS o sin dato</li><li>Sin grupo DM ni GIRA asignado</li></ul></div></details>
+      <details class="prop"><summary>Piloto: desde el día 21, asignar clientes a los gestores que ya cumplieron su meta</summary><div class="prop-b"><p class="pd">Noviembre: 14 gestores llegan al 100% de su meta el día 25 o antes (Domicilio 4, GIRA 10). Siguen cobrando después, pero a un ritmo cerca de un tercio menor. La base mide recuperación, no visitas, así que no confirma que tengan tiempo libre: por eso se propone como piloto, con tope de clientes por gestor, midiendo si su cartera original mantiene el cumplimiento y cuánto se recupera de los clientes nuevos. Hoy los clientes que caen a mora después del corte del día 11 no se asignan.</p><div class="crit-t">Condiciones de la base de datos</div><ul><li>Gestor con cumplimiento de meta de efectividad de 100% o más</li><li>Cliente elegible según la regla, sin grupo DM ni GIRA asignado</li><li>Entró a mora 31+ después del corte de asignación del día 11</li><li>Mismo departamento o zona del gestor</li></ul></div></details>
+    </div>
+    <div class="rec-col" style="--sbar:var(--accent)"><div class="rec-h">2 · Redistribuir GIRA<small>Equilibrar zonas y cargas</small></div>
+      <details class="prop"><summary>Mover holgura de Litoral y Norte hacia Centro, Occidente, Oriente y Sur</summary><div class="prop-b"><p class="pd">Con capacidad 225 y cobertura 80%, Litoral necesita entre 7 y 8 gestores y tiene 9; Norte necesita entre 7 y 9 y tiene 9. Centro, Occidente, Oriente y Sur necesitan entre 0.3 y 1.2 más cada una.</p></div></details>
+      <details class="prop"><summary>Asignar municipios sin cobertura a gestores del mismo departamento con holgura</summary><div class="prop-b"><ul><li>La Paz → gestor con base en Marcala</li><li>Iriona y Limón → gestor con base en Trujillo</li><li>Comayagua rural → gestor con base en Comayagua</li><li>El Paraíso rural → gestor con base en Danlí</li></ul></div></details>
+      <details class="prop"><summary>Equilibrar cargas entre gestores topados y con poca cartera</summary><div class="prop-b"><p class="pd">Octubre: 13 gestores de GIRA con 240 o más clientes al mes y 9 con menos de 150.</p></div></details>
+    </div>
+    <div class="rec-col" style="--sbar:var(--good)"><div class="rec-h">3 · Reforzar donde falta<small>Contratación 2027</small></div>
+      <details class="prop"><summary>Domicilio Tegucigalpa y San Pedro Sula: +4 a +7</summary><div class="prop-b"><p class="pd">Cobertura actual: 62% en TEG y 53% en SPS. Con capacidad 225 y cobertura 80% se requieren entre 20.7 y 23.4 gestores, frente a 17 actuales.</p></div></details>
+      <details class="prop"><summary>GIRA Lempira e Intibucá: +1 gestor dedicado</summary><div class="prop-b"><p class="pd">141 clientes elegibles sin asignar (cobertura 2%) en 13 municipios. Compraron en MM Gracias, MM San Juan-Intibucá y MM Intibucá. Ningún gestor tiene base en esos departamentos.</p></div></details>
+      <details class="prop"><summary>GIRA Sur: reponer el gestor que salió en noviembre (+1)</summary><div class="prop-b"><p class="pd">Sur pasó de 7 a 6 gestores; salió un gestor que estaba en el máximo de carga. Choluteca rural tiene 98 elegibles sin asignar (cobertura 22%). Si el crecimiento es alto, sumar 1 más en Occidente u Oriente.</p></div></details>
+    </div>
+  </div>
+  <div class="lim"><b>Supuestos:</b><ul>
+    <li>Regla de asignación confirmada por BI: mora de 31 a 175 días, saldo contagiado mayor a L 15 mil (TEG/SPS) o L 10 mil (GIRA), zona de trabajo no AR, ZR ni ND. Los clientes sin tipo de zona del trabajo se tomaron como visitables. La regla se aplica por cliente.</li>
+    <li>La capacidad por gestor es un supuesto: el rango de 200 a 250 clientes al mes sale de la carga observada. Debe validarla Cobros.</li>
+    <li>Crecimiento base = variación de la mora 31-180 entre octubre 2025 y octubre 2026 por zona. Crecimiento alto = variación de la cartera total en el mismo período.</li>
+    <li>La foto del 26 de noviembre es a mitad de período: la mora se ve más alta que al cierre. Se usa como validación; la proyección parte del 31 de octubre.</li>
+    <li>La Mosquitia (Gracias a Dios) queda fuera del alcance por decisión de Cobros.</li>
+  </ul></div>
+</section>
+
+<footer>
+  <p><b>Fuente:</b> Base_clientes_oct.xlsx · Base_cliente_nov.xlsx · Carga_gestor_oct.xlsx · Carga_gestor_nov.xlsx · Cartera_historica_zona.xlsx · Investigaciones_credito.xlsx · Bas_efectividad_DM-GIRAS.xlsx (noviembre 2026). Sociedades 1400, 1500 y 1600.</p>
+  <div class="fname">Preparado por Ana Luisa Rodríguez Acurio, Analista de Estrategia de Negocios — Estrategia de Cobros · 8 de diciembre de 2026.</div>
+</footer>
+</main></div>
+
+<script>
+const D = {"cortes": {"oct": {"cov": [{"seg": "DM", "area": "SPS", "eleg": 780, "asig": 411}, {"seg": "DM", "area": "TEG", "eleg": 1804, "asig": 1121}, {"seg": "GIRA", "area": "CENTRO", "eleg": 1333, "asig": 716}, {"seg": "GIRA", "area": "LITORAL", "eleg": 1459, "asig": 966}, {"seg": "GIRA", "area": "NORTE", "eleg": 1635, "asig": 1051}, {"seg": "GIRA", "area": "OCCIDENTE", "eleg": 1102, "asig": 488}, {"seg": "GIRA", "area": "ORIENTE", "eleg": 1265, "asig": 658}, {"seg": "GIRA", "area": "SUR", "eleg": 1334, "asig": 840}, {"seg": "GIRA", "area": "Sin dato", "eleg": 230, "asig": 80}], "seg": {"DM": {"eleg": 2584, "asig": 1532}, "GIRA": {"eleg": 8358, "asig": 4799}}, "mot": {"DM": {"En regla": 1532, "Más de 175 días": 66, "Saldo menor al umbral": 287, "Zona de trabajo no visitable": 115}, "GIRA": {"En regla": 4799, "Más de 175 días": 475, "Saldo menor al umbral": 314, "Zona de trabajo no visitable": 326}}, "tramo": {"DM": {"1. 31-60": 210, "2. 61-90": 579, "3. 91-120": 380, "4. 121-150": 229, "5. 151-175": 134}, "GIRA": {"1. 31-60": 1368, "2. 61-90": 1458, "3. 91-120": 975, "4. 121-150": 658, "5. 151-175": 340}}, "gest": [{"u": "JACOLINDRES", "g": "DM", "area": "TEG", "mes": 216, "dia": 101.9}, {"u": "NJDIAZ", "g": "DM", "area": "TEG", "mes": 195, "dia": 101.0}, {"u": "JXPINEDA", "g": "DM", "area": "SPS", "mes": 97, "dia": 51.8}, {"u": "MLANZA", "g": "DM", "area": "SPS", "mes": 84, "dia": 45.8}, {"u": "KUGALO", "g": "DM", "area": "TEG", "mes": 184, "dia": 91.7}, {"u": "DGAGUILAR", "g": "DM", "area": "TEG", "mes": 156, "dia": 81.5}, {"u": "CHPEREZ", "g": "DM", "area": "SPS", "mes": 147, "dia": 80.4}, {"u": "DIZAVALA", "g": "DM", "area": "TEG", "mes": 354, "dia": 147.4}, {"u": "KYCRUZ", "g": "DM", "area": "TEG", "mes": 350, "dia": 148.4}, {"u": "DAARAMIREZ", "g": "DM", "area": "TEG", "mes": 342, "dia": 143.1}, {"u": "OOMEZA", "g": "DM", "area": "TEG", "mes": 303, "dia": 127.5}, {"u": "REENAMORADO", "g": "DM", "area": "SPS", "mes": 237, "dia": 106.6}, {"u": "GEMARADIAGA", "g": "DM", "area": "SPS", "mes": 235, "dia": 106.8}, {"u": "JAPINEDA", "g": "DM", "area": "TEG", "mes": 256, "dia": 122.5}, {"u": "LFSANCHEZ", "g": "DM", "area": "TEG", "mes": 223, "dia": 116.6}, {"u": "LAACOSTA", "g": "DM", "area": "TEG", "mes": 220, "dia": 110.1}, {"u": "JAGARAY", "g": "DM", "area": "SPS", "mes": 168, "dia": 85.2}, {"u": "FFHERNANDEZ", "g": "DM", "area": "SPS", "mes": 120, "dia": 60.6}, {"u": "DALAGOS", "g": "GIRA", "area": "SUR", "mes": 255, "dia": 211.4}, {"u": "KJGONZALEZ", "g": "GIRA", "area": "LITORAL", "mes": 253, "dia": 196.8}, {"u": "DRGONZALES", "g": "GIRA", "area": "NORTE", "mes": 250, "dia": 209.7}, {"u": "OAPERDOMO", "g": "GIRA", "area": "SUR", "mes": 249, "dia": 204.2}, {"u": "MHGAMERO", "g": "GIRA", "area": "ORIENTE", "mes": 248, "dia": 205.0}, {"u": "ENCOREA", "g": "GIRA", "area": "ORIENTE", "mes": 246, "dia": 207.1}, {"u": "CGLAINEZ", "g": "GIRA", "area": "CENTRO", "mes": 246, "dia": 179.4}, {"u": "MJSARMIENTO", "g": "GIRA", "area": "ORIENTE", "mes": 246, "dia": 213.3}, {"u": "ECLARA", "g": "GIRA", "area": "OCCIDENTE", "mes": 245, "dia": 206.6}, {"u": "DCMUNOZ", "g": "GIRA", "area": "NORTE", "mes": 244, "dia": 187.7}, {"u": "BJHERRERA", "g": "GIRA", "area": "NORTE", "mes": 243, "dia": 201.0}, {"u": "JRMARQUEZ", "g": "GIRA", "area": "CENTRO", "mes": 243, "dia": 213.5}, {"u": "EJAVILEZ", "g": "GIRA", "area": "SUR", "mes": 242, "dia": 188.9}, {"u": "JRPINTO", "g": "GIRA", "area": "CENTRO", "mes": 236, "dia": 182.1}, {"u": "NRPUERTO", "g": "GIRA", "area": "NORTE", "mes": 235, "dia": 171.1}, {"u": "CYSANCHEZ", "g": "GIRA", "area": "LITORAL", "mes": 226, "dia": 191.9}, {"u": "GDRODRIGUEZ", "g": "GIRA", "area": "SUR", "mes": 225, "dia": 172.3}, {"u": "LEMEZA", "g": "GIRA", "area": "SUR", "mes": 224, "dia": 176.2}, {"u": "CFSUAZO", "g": "GIRA", "area": "CENTRO", "mes": 223, "dia": 174.6}, {"u": "WFRODRIGUEZ", "g": "GIRA", "area": "SUR", "mes": 219, "dia": 151.5}, {"u": "RABARDALES", "g": "GIRA", "area": "LITORAL", "mes": 209, "dia": 169.2}, {"u": "RMTURCIOS", "g": "GIRA", "area": "NORTE", "mes": 201, "dia": 163.0}, {"u": "JLCOCAS", "g": "GIRA", "area": "ORIENTE", "mes": 197, "dia": 139.5}, {"u": "LMROSALES", "g": "GIRA", "area": "NORTE", "mes": 196, "dia": 157.7}, {"u": "RENELSON", "g": "GIRA", "area": "LITORAL", "mes": 190, "dia": 149.0}, {"u": "CAGARCIA", "g": "GIRA", "area": "OCCIDENTE", "mes": 189, "dia": 143.4}, {"u": "EMTORRES", "g": "GIRA", "area": "LITORAL", "mes": 188, "dia": 147.3}, {"u": "WYNUNEZ", "g": "GIRA", "area": "CENTRO", "mes": 178, "dia": 131.8}, {"u": "CDFERNANDEZ", "g": "GIRA", "area": "OCCIDENTE", "mes": 173, "dia": 131.9}, {"u": "BYBONILLA", "g": "GIRA", "area": "NORTE", "mes": 170, "dia": 122.9}, {"u": "JGAGUILAR", "g": "GIRA", "area": "NORTE", "mes": 168, "dia": 125.3}, {"u": "RIARODRIGUEZ", "g": "GIRA", "area": "LITORAL", "mes": 162, "dia": 130.2}, {"u": "KAURBINA", "g": "GIRA", "area": "LITORAL", "mes": 159, "dia": 127.5}, {"u": "HSCASALEGNO", "g": "GIRA", "area": "ORIENTE", "mes": 151, "dia": 117.5}, {"u": "OAREYES", "g": "GIRA", "area": "NORTE", "mes": 146, "dia": 111.9}, {"u": "DJDUARTE", "g": "GIRA", "area": "ORIENTE", "mes": 146, "dia": 97.8}, {"u": "JMMUNOZ", "g": "GIRA", "area": "OCCIDENTE", "mes": 144, "dia": 105.8}, {"u": "BOSUAZO", "g": "GIRA", "area": "OCCIDENTE", "mes": 142, "dia": 107.4}, {"u": "LGMARTINEZ", "g": "GIRA", "area": "NORTE", "mes": 135, "dia": 102.5}, {"u": "DJGUTIERREZ", "g": "GIRA", "area": "LITORAL", "mes": 133, "dia": 101.5}, {"u": "JEMARADIAGA", "g": "GIRA", "area": "SUR", "mes": 116, "dia": 80.4}, {"u": "JAMEMBRENO", "g": "GIRA", "area": "CENTRO", "mes": 115, "dia": 82.3}, {"u": "DRFLORES", "g": "GIRA", "area": "LITORAL", "mes": 108, "dia": 88.7}], "out_eq": {"DM": 4.4, "GIRA": 6.3}, "n_gest": {"DM": 18, "GIRA": 43}, "asig_total": 7914, "fuera": 1583}, "nov": {"cov": [{"seg": "DM", "area": "SPS", "eleg": 887, "asig": 468}, {"seg": "DM", "area": "TEG", "eleg": 1970, "asig": 1346}, {"seg": "GIRA", "area": "CENTRO", "eleg": 1489, "asig": 787}, {"seg": "GIRA", "area": "LITORAL", "eleg": 1643, "asig": 1116}, {"seg": "GIRA", "area": "NORTE", "eleg": 1880, "asig": 1121}, {"seg": "GIRA", "area": "OCCIDENTE", "eleg": 1231, "asig": 558}, {"seg": "GIRA", "area": "ORIENTE", "eleg": 1428, "asig": 734}, {"seg": "GIRA", "area": "SUR", "eleg": 1493, "asig": 837}, {"seg": "GIRA", "area": "Sin dato", "eleg": 247, "asig": 89}], "seg": {"DM": {"eleg": 2857, "asig": 1814}, "GIRA": {"eleg": 9411, "asig": 5242}}, "mot": {"DM": {"En regla": 1814, "Más de 175 días": 10, "Saldo menor al umbral": 298, "Zona de trabajo no visitable": 133}, "GIRA": {"En regla": 5242, "Más de 175 días": 288, "Saldo menor al umbral": 331, "Zona de trabajo no visitable": 386}}, "tramo": {"DM": {"1. 31-60": 279, "2. 61-90": 654, "3. 91-120": 400, "4. 121-150": 240, "5. 151-175": 241}, "GIRA": {"1. 31-60": 1333, "2. 61-90": 1638, "3. 91-120": 1040, "4. 121-150": 672, "5. 151-175": 559}}, "gest": [{"u": "JACOLINDRES", "g": "DM", "area": "TEG", "mes": 212, "dia": 111.0}, {"u": "NJDIAZ", "g": "DM", "area": "TEG", "mes": 201, "dia": 100.8}, {"u": "MLANZA", "g": "DM", "area": "SPS", "mes": 170, "dia": 90.7}, {"u": "GEMARADIAGA", "g": "DM", "area": "SPS", "mes": 178, "dia": 103.1}, {"u": "DGAGUILAR", "g": "DM", "area": "TEG", "mes": 174, "dia": 102.2}, {"u": "KUGALO", "g": "DM", "area": "TEG", "mes": 171, "dia": 95.4}, {"u": "DIZAVALA", "g": "DM", "area": "TEG", "mes": 439, "dia": 186.4}, {"u": "REENAMORADO", "g": "DM", "area": "SPS", "mes": 399, "dia": 160.5}, {"u": "DAARAMIREZ", "g": "DM", "area": "TEG", "mes": 353, "dia": 144.6}, {"u": "KYCRUZ", "g": "DM", "area": "TEG", "mes": 338, "dia": 145.4}, {"u": "OOMEZA", "g": "DM", "area": "TEG", "mes": 335, "dia": 149.1}, {"u": "CHPEREZ", "g": "DM", "area": "SPS", "mes": 86, "dia": 59.7}, {"u": "JAPINEDA", "g": "DM", "area": "TEG", "mes": 238, "dia": 115.8}, {"u": "LFSANCHEZ", "g": "DM", "area": "TEG", "mes": 211, "dia": 114.5}, {"u": "LAACOSTA", "g": "DM", "area": "TEG", "mes": 210, "dia": 99.3}, {"u": "JAGARAY", "g": "DM", "area": "SPS", "mes": 134, "dia": 68.2}, {"u": "FFHERNANDEZ", "g": "DM", "area": "SPS", "mes": 118, "dia": 61.0}, {"u": "KJGONZALEZ", "g": "GIRA", "area": "LITORAL", "mes": 256, "dia": 214.2}, {"u": "DCMUNOZ", "g": "GIRA", "area": "NORTE", "mes": 255, "dia": 228.8}, {"u": "MHGAMERO", "g": "GIRA", "area": "ORIENTE", "mes": 252, "dia": 210.2}, {"u": "ECLARA", "g": "GIRA", "area": "OCCIDENTE", "mes": 251, "dia": 222.2}, {"u": "EJAVILEZ", "g": "GIRA", "area": "SUR", "mes": 251, "dia": 231.3}, {"u": "CGLAINEZ", "g": "GIRA", "area": "CENTRO", "mes": 251, "dia": 198.1}, {"u": "MJSARMIENTO", "g": "GIRA", "area": "ORIENTE", "mes": 251, "dia": 225.4}, {"u": "WFRODRIGUEZ", "g": "GIRA", "area": "SUR", "mes": 250, "dia": 212.4}, {"u": "DALAGOS", "g": "GIRA", "area": "SUR", "mes": 250, "dia": 220.7}, {"u": "JRMARQUEZ", "g": "GIRA", "area": "CENTRO", "mes": 250, "dia": 221.4}, {"u": "ENCOREA", "g": "GIRA", "area": "ORIENTE", "mes": 250, "dia": 222.1}, {"u": "BJHERRERA", "g": "GIRA", "area": "NORTE", "mes": 250, "dia": 215.2}, {"u": "LMROSALES", "g": "GIRA", "area": "NORTE", "mes": 250, "dia": 223.3}, {"u": "CYSANCHEZ", "g": "GIRA", "area": "LITORAL", "mes": 247, "dia": 214.4}, {"u": "JRPINTO", "g": "GIRA", "area": "CENTRO", "mes": 246, "dia": 196.7}, {"u": "GDRODRIGUEZ", "g": "GIRA", "area": "SUR", "mes": 229, "dia": 182.7}, {"u": "LEMEZA", "g": "GIRA", "area": "SUR", "mes": 214, "dia": 175.2}, {"u": "NRPUERTO", "g": "GIRA", "area": "NORTE", "mes": 212, "dia": 170.9}, {"u": "RABARDALES", "g": "GIRA", "area": "LITORAL", "mes": 207, "dia": 174.9}, {"u": "CFSUAZO", "g": "GIRA", "area": "CENTRO", "mes": 203, "dia": 172.4}, {"u": "RMTURCIOS", "g": "GIRA", "area": "NORTE", "mes": 196, "dia": 164.1}, {"u": "JGAGUILAR", "g": "GIRA", "area": "NORTE", "mes": 188, "dia": 138.4}, {"u": "JLCOCAS", "g": "GIRA", "area": "ORIENTE", "mes": 187, "dia": 145.7}, {"u": "RENELSON", "g": "GIRA", "area": "LITORAL", "mes": 180, "dia": 157.4}, {"u": "CDFERNANDEZ", "g": "GIRA", "area": "OCCIDENTE", "mes": 175, "dia": 136.8}, {"u": "WYNUNEZ", "g": "GIRA", "area": "CENTRO", "mes": 175, "dia": 135.8}, {"u": "KAURBINA", "g": "GIRA", "area": "LITORAL", "mes": 173, "dia": 148.4}, {"u": "EMTORRES", "g": "GIRA", "area": "LITORAL", "mes": 170, "dia": 138.9}, {"u": "CAGARCIA", "g": "GIRA", "area": "OCCIDENTE", "mes": 167, "dia": 135.7}, {"u": "BYBONILLA", "g": "GIRA", "area": "NORTE", "mes": 161, "dia": 120.7}, {"u": "RIARODRIGUEZ", "g": "GIRA", "area": "LITORAL", "mes": 161, "dia": 128.9}, {"u": "JMMUNOZ", "g": "GIRA", "area": "OCCIDENTE", "mes": 160, "dia": 126.2}, {"u": "HSCASALEGNO", "g": "GIRA", "area": "ORIENTE", "mes": 154, "dia": 127.9}, {"u": "DJGUTIERREZ", "g": "GIRA", "area": "LITORAL", "mes": 152, "dia": 127.6}, {"u": "OAREYES", "g": "GIRA", "area": "NORTE", "mes": 151, "dia": 119.6}, {"u": "BOSUAZO", "g": "GIRA", "area": "OCCIDENTE", "mes": 142, "dia": 112.0}, {"u": "DJDUARTE", "g": "GIRA", "area": "ORIENTE", "mes": 135, "dia": 88.7}, {"u": "LGMARTINEZ", "g": "GIRA", "area": "NORTE", "mes": 132, "dia": 103.1}, {"u": "DRFLORES", "g": "GIRA", "area": "LITORAL", "mes": 128, "dia": 101.9}, {"u": "JEMARADIAGA", "g": "GIRA", "area": "SUR", "mes": 113, "dia": 81.0}, {"u": "JAMEMBRENO", "g": "GIRA", "area": "CENTRO", "mes": 105, "dia": 77.5}], "out_eq": {"DM": 4.2, "GIRA": 5.7}, "n_gest": {"DM": 17, "GIRA": 41}, "asig_total": 8502, "fuera": 1446}}, "req_rows": [{"seg": "DM", "area": "SPS", "eleg": 780, "asig": 411, "cur": 6, "dem": 1661.4, "gb": 0.089, "ga": 0.235}, {"seg": "DM", "area": "TEG", "eleg": 1804, "asig": 1121, "cur": 11, "dem": 3842.5, "gb": 0.042, "ga": 0.179}, {"seg": "GIRA", "area": "CENTRO", "eleg": 1333, "asig": 716, "cur": 6, "dem": 1692.9, "gb": 0.083, "ga": 0.149}, {"seg": "GIRA", "area": "LITORAL", "eleg": 1459, "asig": 966, "cur": 9, "dem": 1852.9, "gb": 0.021, "ga": 0.142}, {"seg": "GIRA", "area": "NORTE", "eleg": 1635, "asig": 1051, "cur": 9, "dem": 2076.4, "gb": 0.004, "ga": 0.17}, {"seg": "GIRA", "area": "OCCIDENTE", "eleg": 1102, "asig": 488, "cur": 5, "dem": 1399.5, "gb": 0.162, "ga": 0.253}, {"seg": "GIRA", "area": "ORIENTE", "eleg": 1265, "asig": 658, "cur": 6, "dem": 1606.5, "gb": 0.099, "ga": 0.149}, {"seg": "GIRA", "area": "SUR", "eleg": 1334, "asig": 840, "cur": 6, "dem": 1694.2, "gb": 0.065, "ga": 0.141}, {"seg": "GIRA", "area": "Sin dato", "eleg": 230, "asig": 80, "cur": 0, "dem": 292.1, "gb": 0.266, "ga": 0.093}], "remote": [{"area": "Lempira e Intibucá", "munis": "San Juan, San Manuel Colohete, San Andres, Erandique, San Sebastian", "n": 13, "eleg": 144, "sin": 141, "cob": 2}, {"area": "La Paz", "munis": "Santa Elena, Santiago De Puringla, Santa Ana, Yarula, Guajiquiro", "n": 9, "eleg": 90, "sin": 84, "cob": 7}, {"area": "Olancho oriental", "munis": "Patuca, Esquipulas Del Norte", "n": 2, "eleg": 34, "sin": 32, "cob": 6}, {"area": "Colón (Iriona, Limón)", "munis": "Iriona, Limon", "n": 2, "eleg": 58, "sin": 58, "cob": 0}, {"area": "Choluteca rural", "munis": "El Corpus, Concepcion De Maria, Santa Ana De Yusguare, San Antonio De Flores", "n": 4, "eleg": 125, "sin": 98, "cob": 22}, {"area": "Comayagua rural", "munis": "Esquias, San Luis, Meambar, Minas De Oro, San Jose Del Potrero", "n": 5, "eleg": 64, "sin": 63, "cob": 2}, {"area": "El Paraíso rural", "munis": "Guinope, Yuscaran, Oropoli, Soledad, Liure", "n": 6, "eleg": 66, "sin": 58, "cob": 12}]};
+const AREA_LABEL={TEG:'Tegucigalpa',SPS:'San Pedro Sula',NORTE:'Norte',LITORAL:'Litoral',SUR:'Sur',CENTRO:'Centro',ORIENTE:'Oriente',OCCIDENTE:'Occidente','Sin dato':'Sin zona registrada'};
+const ORDER={DM:['TEG','SPS'],GIRA:['NORTE','LITORAL','SUR','CENTRO','ORIENTE','OCCIDENTE','Sin dato']};
+const SEG_LABEL={DM:'Domicilio TEG/SPS',GIRA:'GIRA'};
+const CORTES={oct:'31 oct 2026',nov:'26 nov 2026'};
+const S={corte:'oct',cap:225,cob:0.8,sc:'alto'};
+const fmt=n=>Math.round(n).toLocaleString('es-HN');
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const tip=document.getElementById('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-270);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'}
+function hideTip(){tip.style.opacity=0}
+function seg(id,opts,key,light){const el=document.getElementById(id);el.innerHTML='';opts.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.className=light?'seg-btn-light':'seg-btn';b.textContent=l;b.setAttribute('aria-pressed',S[key]===v?'true':'false');b.onclick=()=>{S[key]=v;render()};el.appendChild(b)})}
+function C(){return D.cortes[S.corte]}
+
+function renderNarr(){
+  const c=C(),dm=c.seg.DM,gi=c.seg.GIRA;
+  document.getElementById('riskStat').innerHTML=`${CORTES[S.corte]}: Domicilio TEG/SPS <b>${pct(dm.asig,dm.eleg)}%</b> (${fmt(dm.asig)} de ${fmt(dm.eleg)}) · GIRA <b>${pct(gi.asig,gi.eleg)}%</b> (${fmt(gi.asig)} de ${fmt(gi.eleg)})`;
+  const eq=c.out_eq.DM+c.out_eq.GIRA;
+  document.getElementById('goodStat').innerHTML=`${CORTES[S.corte]}: <b>${fmt(c.fuera)}</b> de ${fmt(c.asig_total)} asignados fuera de la regla (<b>${pct(c.fuera,c.asig_total)}%</b>), equivalente a unos <b>${Math.round(eq)} gestores</b> con capacidad de 225; unos <b>${Math.round(['DM','GIRA'].reduce((s,g)=>{const m=c.mot[g],f=m['Saldo menor al umbral']+m['Zona de trabajo no visitable']+m['Más de 175 días'];return s+c.out_eq[g]*(f-m['Más de 175 días'])/f},0))}</b> sin contar los de más de 175 días.`;
+}
+function renderKPI(){
+  const c=C(),dm=c.seg.DM,gi=c.seg.GIRA;
+  document.getElementById('kpiTitle').textContent='Situación al '+CORTES[S.corte];
+  const k=[
+    ['Gestores Domicilio / GIRA',`${c.n_gest.DM} / ${c.n_gest.GIRA}`,'con cartera asignada'],
+    ['Clientes elegibles',fmt(dm.eleg+gi.eleg),`Domicilio ${fmt(dm.eleg)} · GIRA ${fmt(gi.eleg)}`],
+    ['Cobertura Domicilio TEG/SPS',pct(dm.asig,dm.eleg)+'%','meta 80%',true],
+    ['Cobertura GIRA',pct(gi.asig,gi.eleg)+'%','meta 80%',true],
+    ['Elegibles sin asignar',fmt(dm.eleg-dm.asig+gi.eleg-gi.asig),'sin gestor DM o GIRA'],
+    ['Asignados fuera de regla',pct(c.fuera,c.asig_total)+'%',`${fmt(c.fuera)} clientes`]
+  ];
+  document.getElementById('kpiStrip').innerHTML=k.map(([a,b,s,bad])=>`<div class="kpi"><div class="klabel">${a}</div><div class="kval num ${bad?'risk':''}">${b}</div><div class="ksub">${s}</div></div>`).join('');
+}
+function renderCov(){
+  const c=C(),rows=[];
+  ['DM','GIRA'].forEach(g=>{rows.push({grp:SEG_LABEL[g]});ORDER[g].forEach(a=>{const r=c.cov.find(x=>x.seg===g&&x.area===a);if(r)rows.push(r)})});
+  const W=1100,L=150,R=210,rh=30,gh=26;let y=6,out='';
+  const x=v=>L+(W-L-R)*v/100;
+  rows.forEach(r=>{
+    if(r.grp){out+=`<text x="0" y="${y+17}" font-size="12.5" font-weight="650" fill="var(--ink2)">${r.grp}</text>`;y+=gh;return}
+    const p=r.asig/r.eleg*100;
+    out+=`<text x="${L-10}" y="${y+18}" font-size="13" text-anchor="end" fill="var(--ink)">${AREA_LABEL[r.area]}</text>`;
+    out+=`<rect x="${L}" y="${y+6}" width="${W-L-R}" height="16" rx="4" fill="var(--surface-2)"/>`;
+    out+=`<rect class="hit" data-t="${AREA_LABEL[r.area]}|${Math.round(p)}|${r.asig}|${r.eleg}" x="${L}" y="${y+6}" width="${x(p)-L}" height="16" rx="4" fill="${p>=80?'var(--cat-3)':'var(--accent)'}"/>`;
+    out+=`<text x="${W-R+12}" y="${y+18}" font-size="13" fill="var(--ink)"><tspan font-weight="700">${Math.round(p)}%</tspan><tspan fill="var(--ink2)"> · ${fmt(r.asig)} de ${fmt(r.eleg)}</tspan></text>`;
+    y+=rh;
+  });
+  out+=`<line x1="${x(80)}" x2="${x(80)}" y1="0" y2="${y}" stroke="var(--ink-3)" stroke-dasharray="4 4" stroke-width="1.5"/><text x="${x(80)+5}" y="12" font-size="11.5" fill="var(--ink2)">Meta 80%</text>`;
+  document.getElementById('covChart').innerHTML=`<svg viewBox="0 0 ${W} ${y+4}" width="100%" role="img" aria-label="Cobertura por zona">${out}</svg>`;
+  document.querySelectorAll('#covChart .hit').forEach(el=>{const [a,p,s,e]=el.dataset.t.split('|');el.onmousemove=ev=>showTip(ev,`<b>${a}</b><br>Cobertura ${p}%<br>${fmt(s)} asignados de ${fmt(e)} elegibles<br>${fmt(e-s)} sin asignar`);el.onmouseleave=hideTip});
+  const g=c.cov.filter(r=>r.seg==='GIRA'&&r.area!=='Sin dato').map(r=>({a:r.area,p:r.asig/r.eleg*100})).sort((a,b)=>a.p-b.p);
+  const teg=c.cov.find(r=>r.area==='TEG'),sps=c.cov.find(r=>r.area==='SPS');
+  document.getElementById('covCallout').innerHTML=`<b>Ninguna zona llega al 80%.</b> En GIRA, las más bajas son ${g.slice(0,3).map(x=>`${AREA_LABEL[x.a]} (${Math.round(x.p)}%)`).join(', ')}; las mejor cubiertas, ${g.slice(-2).reverse().map(x=>`${AREA_LABEL[x.a]} (${Math.round(x.p)}%)`).join(' y ')}. En Domicilio, Tegucigalpa está en ${pct(teg.asig,teg.eleg)}% y San Pedro Sula en ${pct(sps.asig,sps.eleg)}%.`;
+}
+function renderLoad(){
+  const c=C(),rows=[['DM','TEG'],['DM','SPS'],['GIRA','NORTE'],['GIRA','LITORAL'],['GIRA','SUR'],['GIRA','CENTRO'],['GIRA','ORIENTE'],['GIRA','OCCIDENTE']];
+  const W=560,L=150,R=14,rh=30,max=450;let y=24,out='';
+  const x=v=>L+(W-L-R)*Math.min(v,max)/max;
+  [0,100,200,300,400].forEach(t=>{out+=`<line x1="${x(t)}" x2="${x(t)}" y1="18" y2="${18+rows.length*rh}" stroke="var(--border)"/><text x="${x(t)}" y="12" font-size="11" text-anchor="middle" fill="var(--ink3)">${t}</text>`});
+  out+=`<line x1="${x(250)}" x2="${x(250)}" y1="18" y2="${18+rows.length*rh}" stroke="var(--ink-3)" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+  rows.forEach(([g,a])=>{
+    const gs=c.gest.filter(r=>r.g===g&&r.area===a);
+    out+=`<text x="${L-10}" y="${y+5}" font-size="12.5" text-anchor="end" fill="var(--ink)">${g==='DM'?'DM ':''}${AREA_LABEL[a]} (${gs.length})</text>`;
+    gs.forEach((r,i)=>{const jit=((i%3)-1)*6;out+=`<circle class="hit" data-t="${SEG_LABEL[g]}|${AREA_LABEL[a]}|${r.mes}|${r.dia}" cx="${x(r.mes)}" cy="${y+jit}" r="5" fill="${g==='DM'?'var(--cat-2)':'var(--accent)'}" stroke="var(--surface)" stroke-width="2"/>`});
+    y+=rh;
+  });
+  document.getElementById('loadChart').innerHTML=`<svg viewBox="0 0 ${W} ${y}" width="100%" role="img" aria-label="Carga por gestor">${out}</svg><div class="legend"><span class="litem"><span class="lswatch" style="background:var(--cat-2)"></span>Domicilio</span><span class="litem"><span class="lswatch" style="background:var(--accent)"></span>GIRA</span><span class="litem"><span class="lline" style="background:var(--ink-3)"></span>Máximo GIRA: 250</span></div>`;
+  document.querySelectorAll('#loadChart .hit').forEach(el=>{const [s,a,m,d]=el.dataset.t.split('|');el.onmousemove=ev=>showTip(ev,`<b>${s} · ${a}</b><br>${fmt(m)} clientes en el mes<br>${d} asignados por día (promedio)`);el.onmouseleave=hideTip});
+  const gi=c.gest.filter(r=>r.g==='GIRA').map(r=>r.mes);
+  const top=gi.filter(v=>v>=240).length,low=gi.filter(v=>v<150).length;
+  document.getElementById('loadCallout').innerHTML=`<b>La carga está desbalanceada.</b> ${CORTES[S.corte]==='31 oct 2026'?'En octubre':'Del 1 al 26 de noviembre'}, ${top} de ${gi.length} gestores de GIRA estaban en el máximo (240 o más clientes) y ${low} tenían menos de 150. ${S.corte==='nov'?'El período es de 26 días, por eso los clientes del mes se ven algo menores. ':''}La capacidad existe, pero no está donde está la cartera.`;
+}
+function renderUse(){
+  const c=C(),cats=[['En regla','En regla','var(--accent)'],['Saldo menor al umbral','Saldo menor al umbral','var(--cat-2)'],['Zona de trabajo no visitable','Zona no visitable','var(--cat-3)'],['Más de 175 días','Más de 175 días','var(--cat-4)']];
+  document.getElementById('useLegend').innerHTML=cats.map(k=>`<span class="litem"><span class="lswatch" style="background:${k[2]}"></span>${k[1]}</span>`).join('');
+  const W=560,L=110,R=10;let y=8,out='';
+  ['DM','GIRA'].forEach(g=>{
+    const m=c.mot[g],tot=Object.values(m).reduce((a,b)=>a+b,0);let xx=L;
+    out+=`<text x="${L-10}" y="${y+21}" font-size="13" text-anchor="end" fill="var(--ink)">${g==='DM'?'Domicilio':'GIRA'}</text>`;
+    cats.forEach(([k,l,col],i)=>{const v=m[k]||0,w=(W-L-R)*v/tot;const ww=Math.max(0,w-(i<cats.length-1?2:0));
+      out+=`<rect class="hit" data-t="${g==='DM'?'Domicilio':'GIRA'}|${l}|${v}|${tot}" x="${xx}" y="${y+6}" width="${ww}" height="22" rx="${i===0||i===cats.length-1?4:0}" fill="${col}"/>`;
+      if(v/tot>=0.07)out+=`<text x="${xx+ww/2}" y="${y+21}" font-size="12" text-anchor="middle" fill="${i===0?'#fff':'#0F1B33'}" font-weight="600">${Math.round(v/tot*100)}%</text>`;
+      xx+=w});
+    out+=`<text x="${L}" y="${y+44}" font-size="12" fill="var(--ink2)">${fmt(tot)} asignados · ${fmt(tot-m['En regla'])} fuera de regla · ≈ ${c.out_eq[g]} gestores</text>`;
+    y+=62;
+  });
+  document.getElementById('useChart').innerHTML=`<svg viewBox="0 0 ${W} ${y}" width="100%" role="img" aria-label="Uso de la capacidad">${out}</svg>`;
+  document.querySelectorAll('#useChart .hit').forEach(el=>{const [s,l,v,t]=el.dataset.t.split('|');el.onmousemove=ev=>showTip(ev,`<b>${s}</b><br>${l}: ${fmt(v)} clientes (${pct(+v,+t)}%)`);el.onmouseleave=hideTip});
+  const tr=c.tramo.GIRA,t31=tr['1. 31-60']||0,tt=Object.values(tr).reduce((a,b)=>a+b,0);
+  document.getElementById('useCallout').innerHTML=`<b>${pct(c.fuera,c.asig_total)}% de lo asignado no cumple la regla</b>, unos ${Math.round(c.out_eq.DM+c.out_eq.GIRA)} gestores equivalentes. En GIRA pesan más los clientes con más de 175 días; en Domicilio, los de saldo bajo. Dentro de la regla, el tramo 31-60 ya es el ${pct(t31,tt)}% de la cartera de GIRA.`;
+}
+function renderRemote(){
+  const act={'Lempira e Intibucá':['+1 gestor dedicado','add'],'La Paz':['Gestor con base en Marcala',''],'Olancho oriental':['Con el crecimiento de Oriente',''],'Colón (Iriona, Limón)':['Gestor con base en Trujillo',''],'Choluteca rural':['Reponer gestor de Sur','add'],'Comayagua rural':['Gestor con base en Comayagua',''],'El Paraíso rural':['Gestor con base en Danlí','']};
+  const rs=[...D.remote].sort((a,b)=>b.sin-a.sin);
+  document.getElementById('remoteTable').innerHTML=`<tr><th>Área</th><th>Municipios principales</th><th class="num">Elegibles</th><th class="num">Sin asignar</th><th class="num">Cobertura</th><th>Acción propuesta</th></tr>`+
+   rs.map(r=>`<tr><td><b>${r.area}</b></td><td>${r.munis}</td><td class="num">${fmt(r.eleg)}</td><td class="num">${fmt(r.sin)}</td><td class="num">${r.cob}%</td><td><span class="pill ${act[r.area][1]}">${act[r.area][0]}</span></td></tr>`).join('')+
+   `<tr class="tot"><td>Total 7 áreas</td><td></td><td class="num">${fmt(rs.reduce((a,b)=>a+b.eleg,0))}</td><td class="num">${fmt(rs.reduce((a,b)=>a+b.sin,0))}</td><td></td><td></td></tr>`;
+}
+function renderNeed(){
+  seg('capF',[[200,'200'],[225,'225'],[250,'250']],'cap',1);
+  seg('cobF',[[0.8,'80%'],[1,'100%']],'cob',1);
+  seg('scF',[['base','Base'],['alto','Alto']],'sc',1);
+  let html=`<tr><th>Zona</th><th class="num">Elegibles (31 oct)</th><th class="num">Gestores hoy</th><th class="num">Requeridos 2027</th><th class="num">Diferencia</th><th></th></tr>`;
+  const tot={};
+  ['DM','GIRA'].forEach(g=>{
+    html+=`<tr class="grp"><td colspan="6">${SEG_LABEL[g]}</td></tr>`;let tr=0,tc=0;
+    ORDER[g].filter(a=>a!=='Sin dato').forEach(a=>{const r=D.req_rows.find(x=>x.seg===g&&x.area===a);if(!r)return;
+      const gg=S.sc==='base'?r.gb:r.ga,req=r.dem*(1+gg)*S.cob/S.cap,dif=req-r.cur;tr+=req;tc+=r.cur;
+      const lab=dif>0.25?`<span class="pill add">Falta</span>`:(dif<-0.75?`<span class="pill ok">Holgura</span>`:`<span class="pill">Justo</span>`);
+      html+=`<tr><td>${AREA_LABEL[a]}</td><td class="num">${fmt(r.eleg)}</td><td class="num">${r.cur}</td><td class="num">${req.toFixed(1)}</td><td class="num ${dif>0?'pos':'neg'}">${dif>0?'+':''}${dif.toFixed(1)}</td><td>${lab}</td></tr>`});
+    const add=Math.max(0,Math.ceil(tr-tc-1e-9));tot[g]={tr,tc,add};
+    html+=`<tr class="tot"><td>Total ${SEG_LABEL[g]}</td><td></td><td class="num">${tc}</td><td class="num">${tr.toFixed(1)}</td><td class="num ${tr-tc>0?'pos':'neg'}">${tr-tc>0?'+':''}${(tr-tc).toFixed(1)}</td><td>${add?`<span class="pill add">+${add} netos</span>`:`<span class="pill ok">Alcanza</span>`}</td></tr>`;
+  });
+  document.getElementById('needTable').innerHTML=html;
+  const t=tot.DM.add+tot.GIRA.add;
+  document.getElementById('needCallout').innerHTML=`<b>Con capacidad ${S.cap}, cobertura ${Math.round(S.cob*100)}% y crecimiento ${S.sc}:</b> ${t?`hacen falta unas <b>${t} personas netas</b> (Domicilio +${tot.DM.add}, GIRA +${tot.GIRA.add})`:'el equipo actual alcanza en total'}, si la capacidad se redistribuye entre zonas. Las áreas alejadas no se pueden cubrir moviendo fracciones de gestor: Lempira e Intibucá necesitan uno dedicado y Sur necesita reponer el que salió; por eso GIRA se planea por territorio (+2 a +3) aunque el neto por zonas sea menor. <b>La capacidad por gestor es el supuesto que más mueve la cifra</b>, y debe definirla Cobros.`;
+}
+function render(){
+  seg('corteFilter',[['oct','31 oct'],['nov','26 nov']],'corte',0);
+  renderNarr();renderKPI();renderCov();renderLoad();renderUse();renderRemote();renderNeed();
+}
+render();
+
+const META={"DM": [["Javier Pineda", 24, 148], ["Jairo Colindres", 24, 132], ["Kenny Galo", 24, 129], ["Nelson Diaz", 24, 121], ["Kerry Cruz", 28, 117], ["Freddy Hernandez", 28, 110], ["Oscar Meza", 30, 105], ["Loudwin Acosta", 30, 103], ["Darwin Aguilar", 30, 101], ["Ramon Enamorado", null, 95], ["Daniel Ramirez", null, 85], ["David Zavala", null, 77], ["Manuel Lanza", null, 71], ["Javier Garay", null, 62], ["Gilsy Maradiaga", null, 55], ["Luis Sanchez", null, 40]], "GIRA": [["Benony Bonilla", 16, 134], ["Devis Duarte", 20, 124], ["Janis Maradiaga", 21, 129], ["Kevin Hernandez", 21, 116], ["Nelson Puerto", 23, 123], ["Walter Nuñez", 24, 116], ["Javier Gomez", 25, 125], ["Douglas Lagos", 25, 111], ["Christian Lainez", 25, 110], ["Juan Reyes", 25, 109], ["Cristian Garcia", 27, 122], ["Carlos Suazo", 27, 110], ["Brayner Suazo", 28, 115], ["Melvin Gamero", 28, 109], ["Abraham Martinez", 28, 107], ["Dennis Flores", 30, 104], ["Jorge Cocas", 30, 103], ["Brayan Herrera", null, 99], ["Erik Corea", null, 99], ["Guillermo Diaz", null, 98], ["Kevin Gonzalez", null, 97], ["Ruber Nelson", null, 97], ["Daniel Munoz", null, 96], ["Oscar Reyes", null, 96], ["Rafael Mejia", null, 96], ["Lenin Martinez", null, 95], ["Edgardo Lara", null, 93], ["Luis Rosales", null, 93], ["Jorge Zelaya", null, 92], ["Hector Casalegno", null, 91], ["Lester Meza", null, 91], ["Mario Sarmiento", null, 90], ["Rigoberto Rodriguez", null, 90], ["Celso Fernandez", null, 82], ["Jose Munoz", null, 82], ["Edwin Avilez", null, 81], ["Rony Turcios", null, 81], ["Willy Rodriguez", null, 79], ["Josue Pinto", null, 77], ["Cesar Sanchez", null, 75], ["Denilson Gutierrez", null, 67]]};
+(function(){
+  const pc=d=>(d/30*100).toFixed(2)+'%';
+  const guides='<div class="mguide" style="left:'+pc(20)+'"></div><div class="mguide" style="left:'+pc(25)+'"></div>';
+  let ax='<div class="mname"></div><div class="mtrack" style="height:16px">';
+  [1,10,20,25,30].forEach(d=>{ax+='<span class="axis-label'+(d<20?' mx-hide':'')+'" style="position:absolute;left:'+pc(d)+';transform:translateX('+(d==1?'-30%':'-50%')+');white-space:nowrap;font-size:10.5px;color:var(--ink-3)"><span class="mx-long">día </span>'+d+'</span>'});
+  document.getElementById('metaAxis').innerHTML=ax+'</div><div class="mval"></div>';
+  let h='';
+  [['DM','Domicilio'],['GIRA','GIRA']].forEach(([k,t])=>{
+    const rows=META[k],ok=rows.filter(r=>r[1]).length;
+    h+='<div class="mgroup">'+t+' <span>· '+ok+' de '+rows.length+' llegan a su meta</span></div>';
+    rows.forEach(([n,d,f])=>{
+      let bar,lab,tt;
+      if(d){const free=30-d;
+        bar='<div class="mseg" style="left:0;width:'+pc(d)+';background:var(--accent);opacity:.45;border-radius:3px 0 0 3px"></div>'+(free>0?'<div class="mseg" style="left:'+pc(d)+';width:'+pc(free)+';background:var(--good);border-radius:0 3px 3px 0;border-left:2px solid var(--surface)"></div>':'');
+        lab=free>0?'<b>+'+free+' días</b> · '+f+'%':'día 30 · '+f+'%';
+        tt='<b>'+n+'</b><br>Llegó al 100% el día '+d+'<br>'+(free>0?free+' días más en el mes, siguió cobrando<br>':'')+'Cierre: '+f+'% de la meta';
+      }else{
+        bar='<div class="mseg" style="left:0;width:100%;background:var(--cat-otros);opacity:.45;border-radius:3px"></div>';
+        lab='no llegó · '+f+'%'; tt='<b>'+n+'</b><br>No llegó a la meta<br>Cierre: '+f+'% (le faltó '+(100-f)+'%)';
+      }
+      h+='<div class="mrow" data-tt="'+tt.replace(/"/g,'&quot;')+'"><div class="mname">'+n+'</div><div class="mtrack">'+bar+guides+'</div><div class="mval">'+lab+'</div></div>';
+    });
+  });
+  const el=document.getElementById('metaChart'); el.innerHTML=h;
+  el.querySelectorAll('.mrow').forEach(r=>{r.addEventListener('mousemove',e=>showTip(e,r.dataset.tt));r.addEventListener('mouseleave',()=>{tip.style.opacity=0});});
+})();
+</script>
+</body>
+</html>
